@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+logs/
+.pytest_cache/
+# hand-written weights are rebuilt in milliseconds; only the trained ones are worth keeping
+weights/handwritten_p97_*.npz
+weights/handinit_*.npz

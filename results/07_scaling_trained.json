@@ -1,0 +1,114 @@
+{
+ "when": "2026-11-11 19:02:46",
+ "frac": 0.5,
+ "runs": [
+  {
+   "p": 23,
+   "seed": 0,
+   "labels": 264,
+   "solved_at": null,
+   "best_test_acc": 0.4830188679245283,
+   "seconds": 78.32496430003084,
+   "steps_run": 40000
+  },
+  {
+   "p": 23,
+   "seed": 1,
+   "labels": 264,
+   "solved_at": null,
+   "best_test_acc": 0.39245283018867927,
+   "seconds": 77.61204609996639,
+   "steps_run": 40000
+  },
+  {
+   "p": 23,
+   "seed": 2,
+   "labels": 264,
+   "solved_at": null,
+   "best_test_acc": 0.44528301886792454,
+   "seconds": 77.95691760000773,
+   "steps_run": 40000
+  },
+  {
+   "p": 47,
+   "seed": 0,
+   "labels": 1104,
+   "solved_at": 8400,
+   "best_test_acc": 1.0,
+   "seconds": 13.41731059999438,
+   "steps_run": 8400
+  },
+  {
+   "p": 47,
+   "seed": 1,
+   "labels": 1104,
+   "solved_at": 7400,
+   "best_test_acc": 1.0,
+   "seconds": 11.890976199996658,
+   "steps_run": 7400
+  },
+  {
+   "p": 47,
+   "seed": 2,
+   "labels": 1104,
+   "solved_at": 6100,
+   "best_test_acc": 1.0,
+   "seconds": 9.853264300036244,
+   "steps_run": 6100
+  },
+  {
+   "p": 97,
+   "seed": 0,
+   "labels": 4704,
+   "solved_at": 3000,
+   "best_test_acc": 1.0,
+   "seconds": 6.315404499997385,
+   "steps_run": 3000
+  },
+  {
+   "p": 97,
+   "seed": 1,
+   "labels": 4704,
+   "solved_at": 3200,
+   "best_test_acc": 1.0,
+   "seconds": 6.705589300021529,
+   "steps_run": 3200
+  },
+  {
+   "p": 97,
+   "seed": 2,
+   "labels": 4704,
+   "solved_at": 3500,
+   "best_test_acc": 1.0,
+   "seconds": 7.366314099985175,
+   "steps_run": 3500
+  },
+  {
+   "p": 199,
+   "seed": 0,
+   "labels": 19800,
+   "solved_at": 2300,
+   "best_test_acc": 1.0,
+   "seconds": 17.259161500027403,
+   "steps_run": 2300
+  },
+  {
+   "p": 199,
+   "seed": 1,
+   "labels": 19800,
+   "solved_at": 2400,
+   "best_test_acc": 1.0,
+   "seconds": 18.007918299990706,
+   "steps_run": 2400
+  },
+  {
+   "p": 199,
+   "seed": 2,
+   "labels": 19800,
+   "solved_at": 2700,
+   "best_test_acc": 1.0,
+   "seconds": 20.25281689997064,
+   "steps_run": 2700
+  }
+ ]
+}

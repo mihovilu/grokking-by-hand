@@ -1,0 +1,52 @@
+{
+ "when": "2026-11-11 17:41:03",
+ "p": 113,
+ "freqs": [
+  1,
+  4,
+  7,
+  16,
+  28,
+  30,
+  49
+ ],
+ "ideal_runner_up_ratio": 0.36159383673044276,
+ "nets": {
+  "pizza": {
+   "n": 12769,
+   "n_wrong": 0,
+   "acc": 1.0,
+   "min_margin": 1.9341351553590447,
+   "correct_logit_range": [
+    4.423275248899174,
+    10.556281969341576
+   ],
+   "max_wrong_logit": 4.895268699945227,
+   "note": "pizza p=113 K=(1, 4, 7, 16, 28, 30, 49) M=7",
+   "hidden_neurons": 49,
+   "params_total": 16773,
+   "params_nonzero": 16611,
+   "build_ms": 0.6549999816343188,
+   "labels_used": 0,
+   "gradient_steps": 0
+  },
+  "clock": {
+   "n": 12769,
+   "n_wrong": 0,
+   "acc": 1.0,
+   "min_margin": 13.992367167069817,
+   "correct_logit_range": [
+    22.073287031471597,
+    24.80369287504847
+   ],
+   "max_wrong_logit": 9.583821572995184,
+   "note": "clock p=113 K=(1, 4, 7, 16, 28, 30, 49) M=5x5",
+   "hidden_neurons": 175,
+   "params_total": 59613,
+   "params_nonzero": 59325,
+   "build_ms": 0.8709999965503812,
+   "labels_used": 0,
+   "gradient_steps": 0
+  }
+ }
+}

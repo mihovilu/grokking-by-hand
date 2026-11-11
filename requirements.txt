@@ -1,0 +1,3 @@
+numpy>=1.26
+matplotlib>=3.8      # figures only
+torch>=2.2           # trained baselines only (experiments 02, 07 train, 09); the hand-written side is numpy only

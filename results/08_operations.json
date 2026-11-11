@@ -1,0 +1,419 @@
+{
+ "when": "2026-11-11 21:34:22",
+ "p": 97,
+ "n_freqs": 7,
+ "grid_M": 5,
+ "ops": {
+  "x + y": {
+   "n": 9409,
+   "n_wrong": 0,
+   "acc": 1.0,
+   "min_margin": 0.5755282716096679,
+   "min_rel_margin": 0.5939243562241764,
+   "correct_logit_range": [
+    0.9335582971035029,
+    1.0486723467095187
+   ],
+   "max_wrong_logit": 0.40655509922117083,
+   "modules": 1,
+   "hidden_layers": 1,
+   "widths": [
+    194,
+    175,
+    97
+   ],
+   "hidden_neurons": 175,
+   "params_total": 51197,
+   "params_nonzero": 50925,
+   "build_ms": 1.8209000118076801,
+   "register_error": 0.0,
+   "steps": [
+    {
+     "out": "out",
+     "compute_neurons": 175,
+     "carried_registers": [],
+     "runner_up_ratio": 0.37712193437064256
+    }
+   ]
+  },
+  "x - y": {
+   "n": 9409,
+   "n_wrong": 0,
+   "acc": 1.0,
+   "min_margin": 0.5755282716096679,
+   "min_rel_margin": 0.5939243562241764,
+   "correct_logit_range": [
+    0.9335582971035029,
+    1.0486723467095187
+   ],
+   "max_wrong_logit": 0.40655509922117083,
+   "modules": 1,
+   "hidden_layers": 1,
+   "widths": [
+    194,
+    175,
+    97
+   ],
+   "hidden_neurons": 175,
+   "params_total": 51197,
+   "params_nonzero": 50925,
+   "build_ms": 1.3159000081941485,
+   "register_error": 0.0,
+   "steps": [
+    {
+     "out": "out",
+     "compute_neurons": 175,
+     "carried_registers": [],
+     "runner_up_ratio": 0.37712193437064256
+    }
+   ]
+  },
+  "x / y": {
+   "n": 9312,
+   "n_wrong": 0,
+   "acc": 1.0,
+   "min_margin": 0.5591560459873046,
+   "min_rel_margin": 0.5743257607994025,
+   "correct_logit_range": [
+    0.9313222536357308,
+    1.0567086914712405
+   ],
+   "max_wrong_logit": 0.4382550291189629,
+   "modules": 1,
+   "hidden_layers": 1,
+   "widths": [
+    194,
+    176,
+    97
+   ],
+   "hidden_neurons": 176,
+   "params_total": 51489,
+   "params_nonzero": 49862,
+   "build_ms": 1.3525999966077507,
+   "register_error": 0.0,
+   "steps": [
+    {
+     "out": "out",
+     "compute_neurons": 176,
+     "carried_registers": [],
+     "runner_up_ratio": 0.3970052301133032
+    }
+   ]
+  },
+  "x / y if y odd else x - y": {
+   "n": 9409,
+   "n_wrong": 0,
+   "acc": 1.0,
+   "min_margin": 0.5591560459873038,
+   "min_rel_margin": 0.5743257607994031,
+   "correct_logit_range": [
+    0.9313222536357306,
+    1.056708691471244
+   ],
+   "max_wrong_logit": 0.4382550291189622,
+   "modules": 1,
+   "hidden_layers": 1,
+   "widths": [
+    194,
+    351,
+    97
+   ],
+   "hidden_neurons": 351,
+   "params_total": 102589,
+   "params_nonzero": 84126,
+   "build_ms": 2.2286000312305987,
+   "register_error": 0.0,
+   "steps": [
+    {
+     "out": "out",
+     "compute_neurons": 351,
+     "carried_registers": [],
+     "runner_up_ratio": 0.3970052301133032
+    }
+   ]
+  },
+  "x^2 + y^2": {
+   "n": 9409,
+   "n_wrong": 0,
+   "acc": 1.0,
+   "min_margin": 0.5755282716096679,
+   "min_rel_margin": 0.597297408037146,
+   "correct_logit_range": [
+    0.9338755521907691,
+    1.04760363250632
+   ],
+   "max_wrong_logit": 0.4062359031824827,
+   "modules": 1,
+   "hidden_layers": 1,
+   "widths": [
+    194,
+    175,
+    97
+   ],
+   "hidden_neurons": 175,
+   "params_total": 51197,
+   "params_nonzero": 50925,
+   "build_ms": 1.341800030786544,
+   "register_error": 0.0,
+   "steps": [
+    {
+     "out": "out",
+     "compute_neurons": 175,
+     "carried_registers": [],
+     "runner_up_ratio": 0.37712193437064256
+    }
+   ]
+  },
+  "x^2 + xy + y^2": {
+   "n": 9409,
+   "n_wrong": 0,
+   "acc": 1.0,
+   "min_margin": 0.5755282716096678,
+   "min_rel_margin": 0.5972974080371459,
+   "correct_logit_range": [
+    0.933875552190769,
+    1.04760363250632
+   ],
+   "max_wrong_logit": 0.4062359031824827,
+   "modules": 2,
+   "hidden_layers": 3,
+   "widths": [
+    194,
+    272,
+    291,
+    175,
+    97
+   ],
+   "hidden_neurons": 738,
+   "params_total": 200655,
+   "params_nonzero": 136188,
+   "build_ms": 2.833699982147664,
+   "register_error": 0.0,
+   "steps": [
+    {
+     "out": "t",
+     "compute_neurons": 175,
+     "carried_registers": [
+      "y"
+     ],
+     "runner_up_ratio": 0.37712193437064256,
+     "thresholds": [
+      0.532841450777982,
+      0.750848773748257
+     ]
+    },
+    {
+     "out": "out",
+     "compute_neurons": 175,
+     "carried_registers": [],
+     "runner_up_ratio": 0.37712193437064256
+    }
+   ]
+  },
+  "x^2 + xy + y^2 + x": {
+   "n": 9409,
+   "n_wrong": 0,
+   "acc": 1.0,
+   "min_margin": 0.5755282716096682,
+   "min_rel_margin": 0.5955646769173761,
+   "correct_logit_range": [
+    0.9338755521907691,
+    1.04760363250632
+   ],
+   "max_wrong_logit": 0.4062359031824806,
+   "modules": 2,
+   "hidden_layers": 3,
+   "widths": [
+    194,
+    272,
+    291,
+    175,
+    97
+   ],
+   "hidden_neurons": 738,
+   "params_total": 200655,
+   "params_nonzero": 136188,
+   "build_ms": 3.9609000086784363,
+   "register_error": 0.0,
+   "steps": [
+    {
+     "out": "t",
+     "compute_neurons": 175,
+     "carried_registers": [
+      "y"
+     ],
+     "runner_up_ratio": 0.37712193437064256,
+     "thresholds": [
+      0.532841450777982,
+      0.750848773748257
+     ]
+    },
+    {
+     "out": "out",
+     "compute_neurons": 175,
+     "carried_registers": [],
+     "runner_up_ratio": 0.37712193437064256
+    }
+   ]
+  },
+  "x^3 + xy": {
+   "n": 9409,
+   "n_wrong": 0,
+   "acc": 1.0,
+   "min_margin": 0.5591560459873046,
+   "min_rel_margin": 0.5743257607994025,
+   "correct_logit_range": [
+    0.9313222536357307,
+    1.0567086914712405
+   ],
+   "max_wrong_logit": 0.43825502911896297,
+   "modules": 2,
+   "hidden_layers": 3,
+   "widths": [
+    194,
+    272,
+    291,
+    177,
+    97
+   ],
+   "hidden_neurons": 740,
+   "params_total": 201433,
+   "params_nonzero": 134777,
+   "build_ms": 3.736899991054088,
+   "register_error": 0.0,
+   "steps": [
+    {
+     "out": "u",
+     "compute_neurons": 175,
+     "carried_registers": [
+      "x"
+     ],
+     "runner_up_ratio": 0.37712193437064256,
+     "thresholds": [
+      0.532841450777982,
+      0.750848773748257
+     ]
+    },
+    {
+     "out": "out",
+     "compute_neurons": 177,
+     "carried_registers": [],
+     "runner_up_ratio": 0.3970052301133032
+    }
+   ]
+  },
+  "x^3 + xy^2 + y": {
+   "n": 9409,
+   "n_wrong": 0,
+   "acc": 1.0,
+   "min_margin": 0.5794623776433951,
+   "min_rel_margin": 0.5939243562241764,
+   "correct_logit_range": [
+    0.9338755521907691,
+    1.04760363250632
+   ],
+   "max_wrong_logit": 0.4065550992211708,
+   "modules": 3,
+   "hidden_layers": 5,
+   "widths": [
+    194,
+    369,
+    388,
+    274,
+    291,
+    175,
+    97
+   ],
+   "hidden_neurons": 1497,
+   "params_total": 470298,
+   "params_nonzero": 219881,
+   "build_ms": 6.514200009405613,
+   "register_error": 0.0,
+   "steps": [
+    {
+     "out": "u",
+     "compute_neurons": 175,
+     "carried_registers": [
+      "x",
+      "y"
+     ],
+     "runner_up_ratio": 0.37712193437064256,
+     "thresholds": [
+      0.532841450777982,
+      0.750848773748257
+     ]
+    },
+    {
+     "out": "v",
+     "compute_neurons": 177,
+     "carried_registers": [
+      "y"
+     ],
+     "runner_up_ratio": 0.3970052301133032,
+     "thresholds": [
+      0.5477539225849775,
+      0.7588020920453213
+     ]
+    },
+    {
+     "out": "out",
+     "compute_neurons": 175,
+     "carried_registers": [],
+     "runner_up_ratio": 0.37712193437064256
+    }
+   ]
+  }
+ },
+ "lookup": {
+  "acc": 1.0,
+  "hidden_neurons": 9409,
+  "params_nonzero": 37636,
+  "params_total": 2747525
+ },
+ "other_primes": {
+  "23": {
+   "x + y": 1.0,
+   "x - y": 1.0,
+   "x / y": 1.0,
+   "x / y if y odd else x - y": 1.0,
+   "x^2 + y^2": 1.0,
+   "x^2 + xy + y^2": 1.0,
+   "x^2 + xy + y^2 + x": 1.0,
+   "x^3 + xy": 1.0,
+   "x^3 + xy^2 + y": 1.0
+  },
+  "59": {
+   "x + y": 1.0,
+   "x - y": 1.0,
+   "x / y": 1.0,
+   "x / y if y odd else x - y": 1.0,
+   "x^2 + y^2": 1.0,
+   "x^2 + xy + y^2": 1.0,
+   "x^2 + xy + y^2 + x": 1.0,
+   "x^3 + xy": 1.0,
+   "x^3 + xy^2 + y": 1.0
+  },
+  "113": {
+   "x + y": 1.0,
+   "x - y": 1.0,
+   "x / y": 1.0,
+   "x / y if y odd else x - y": 1.0,
+   "x^2 + y^2": 1.0,
+   "x^2 + xy + y^2": 1.0,
+   "x^2 + xy + y^2 + x": 1.0,
+   "x^3 + xy": 1.0,
+   "x^3 + xy^2 + y": 1.0
+  },
+  "199": {
+   "x + y": 1.0,
+   "x - y": 1.0,
+   "x / y": 1.0,
+   "x / y if y odd else x - y": 1.0,
+   "x^2 + y^2": 1.0,
+   "x^2 + xy + y^2": 1.0,
+   "x^2 + xy + y^2 + x": 1.0,
+   "x^3 + xy": 1.0,
+   "x^3 + xy^2 + y": 1.0
+  }
+ }
+}

@@ -1,0 +1,362 @@
+# Grokking by hand
+
+**A language model wrote the weights of neural networks for modular arithmetic directly, as
+formulas, with no training data and no optimiser. The networks score 100% on tasks where
+training needs thousands of labels and tens of thousands of steps, including the one operation
+the original grokking paper could not get to generalise.**
+
+![Hand-written weights are at 100% before training starts; the trained net memorises first and generalises thousands of steps later](figures/fig1_headline.png)
+
+Modular addition is the textbook case of *grokking*: a network memorises its training pairs in a
+few hundred steps and only much later starts getting unseen pairs right. Interpretability
+research has since worked out what the trained network computes. This repo runs that result
+backwards. Claude Fable 5.2 was asked to write the weights instead of training them, and the
+result is compared with trained baselines on the same architecture, the same inputs and the
+same forward pass.
+
+```python
+# one hidden neuron of the hand-written adder, in full (gbh/handwritten.py)
+weight_from["x = i"]  = cos(2π k i / p + φa)
+weight_from["y = j"]  = cos(2π k j / p + φb)
+weight_to["out = c"]  = cos(2π k c / p + φa + φb)
+```
+
+```bash
+python demo.py
+```
+
+builds and checks ten networks in under a second (numpy only).
+
+## Results at a glance
+
+| Question | Result |
+|---|---|
+| Can the grokked solution be written directly? | Yes. 49 neurons, 0 labels, 0 gradient steps, 12,769 of 12,769 pairs correct on the first run. |
+| What does training need on the same task? | At least 30% of the table (3,831 labels) and about 20,000 steps to reach 100% on held-out pairs. With 20% of the table it stays at chance for 40,000 steps. |
+| Did training find the same circuit? | The same family. Trained neurons follow the hand-written phase rule to within 0.02 rad, and a trained net rebuilt from fitted waves alone still scores 100%. |
+| How small can it be? | 5 neurons reach 100% with a hair-thin margin; 20 neurons with a comfortable one. Which phase counts fail was predicted before the sweep was run. |
+| Does it scale with the modulus? | One fixed rule for any prime: 84 neurons at p = 3203, built in about 0.2 s. A lookup table would need 10.3 million neurons. |
+| Harder operations? | All nine modular operations of Power et al. (2022) at 100%, by chaining hand-written modules into deeper nets. Trained on 80% of the table, MLPs stay near chance on the four composed operations; a transformer reaches 98 to 99% on two, 70% on a third, and chance on `x³ + xy² + y`. |
+| Are hand-written weights sturdier? | Not by nature. Tolerance to noise follows width; at equal width the hand-written net tolerates somewhat more. |
+
+Full tables: [results/summary.md](results/summary.md). Derivation of every weight: [DERIVATION.md](DERIVATION.md).
+
+## Why this experiment
+
+In early November 2026 several posts reported that large language models can write
+neural-network weights directly: a legal-citation classifier, a detector for coding agents stuck
+in loops, a cloud-lighting net, and the "weight-space programming" work on game-playing
+policies. One reply argued that this is a sparse lookup table in matrix form, and that it cannot
+scale because writing N parameters by hand is a combinatorial search.
+
+Those tasks are classifiers and policies, where it is hard to tell from outside how much of the
+score comes from what the model already knew about the data. This repo takes a different corner:
+
+* the task has an exact specification, so there is no question about what "0 labels" hides;
+* training on it is famously slow, so there is something to beat;
+* the algorithm that training converges to is known from the literature, so "written" and
+  "learned" weights can be compared neuron by neuron;
+* the same construction can be asked to scale, to shrink, and to compose.
+
+## 1. Zero labels, zero steps
+
+The network is the one from Gromov (2023): two one-hot inputs, one hidden ReLU layer, `p`
+logits. For `p = 113` the hand-written version has 7 frequencies × 7 phases = 49 hidden
+neurons, no biases, and 16,611 non-zero weights that are all generated from seven integers.
+
+| | labels | gradient steps | hidden neurons | accuracy |
+|---|---|---|---|---|
+| hand-written, diagonal phases | 0 | 0 | 49 | 100% of all 12,769 pairs |
+| hand-written, phase grid | 0 | 0 | 175 | 100% of all 12,769 pairs |
+| trained MLP (5 seeds) | 3,831 | 99% held-out after 14,250 to 15,300; 100% after 20,850 to 24,750 | 512 | 100% of the 8,938 held-out pairs |
+
+The trained nets fit their training labels by step 250 and need about 60 times longer to
+generalise. That gap is grokking; the hand-written net never has it because it never sees
+a training set.
+
+## 2. What the written-down algorithm is worth in labels
+
+![Held-out accuracy against number of labels](figures/fig2_labels.png)
+
+Three ways to spend labels on addition mod 113 (the full table has 12,769 pairs):
+
+| labels | everything trained | hand-written hidden layer, trained read-out | hand-written |
+|---|---|---|---|
+| 0 | | | 100% |
+| 638 (5%) | 0.0% | 90.8% | |
+| 1,277 (10%) | 0.0% | 99.9% | |
+| 2,554 (20%) | 1.3% | 100% | |
+| 3,192 (25%) | 98.9% | | |
+| 3,831 (30%) | 100% | 100% | |
+
+* Training everything is all-or-nothing. Below about a quarter of the table the net memorises
+  and its held-out accuracy is at or below chance (0.9%).
+* If the hidden layer is the hand-written one and only the read-out is learned, a tenth of the
+  table is enough. Almost all of what training has to discover sits in the hidden layer.
+* The baseline is not a strawman within this recipe. In a weight-decay sweep at 30% of the
+  table, 1.0 (the value used) is the only setting that reaches 100% within 40,000 steps; 0.3
+  ends at 99.4%, 3.0 at about 96%, and 0, 0.1 and 10 fail.
+* Training does not treat the smallest hand-written net as a resting point. Starting from the
+  hand-written weights and continuing with the same recipe on 30% of the table, the 175-neuron
+  net stays at 100% throughout, while the 49-neuron net drifts down to 98.9%.
+
+## 3. Training finds the same kind of circuit
+
+![Phase law scatter and one trained neuron](figures/fig3_circuit.png)
+
+The hand-written family makes a prediction about any network that solves the task this way:
+each neuron uses one frequency on both inputs and on the output, and its output phase equals the
+sum of its two input phases. Reading the five trained nets with a Fourier fit per neuron:
+
+| | trained (5 seeds) | hand-written |
+|---|---|---|
+| neurons with one shared frequency | 89 to 92% of 512 | 100% |
+| median error of the phase rule | 0.021 to 0.024 rad | 0 |
+| frequencies in use | all 56 | 7 |
+| accuracy after replacing every neuron by its fitted wave | 100% | 100% |
+| the same, with the phase rule imposed | 100% | 100% |
+
+So the trained network is a larger, noisier member of the family that was written by hand: it
+spreads over every available frequency with random phases instead of seven chosen ones. One
+difference is visible in the right panel. Trained input weights are clipped at the peaks,
+between a cosine and a square wave (correlation 0.93 with the cosine, 0.91 with the square
+wave), which matches Swaroop (2026). The phase-grid net keeps 100% when its input weights are
+replaced by pure square waves; the 49-neuron net drops to 90%.
+
+The phase rule itself is not new. It is part of Gromov's analytic solution and is reported for
+trained ReLU nets by Swaroop. What is added here is that the weights were produced from the rule
+first and the trained nets were checked against it afterwards.
+
+## 4. How small can it be?
+
+![Accuracy by number of phases and frequencies](figures/fig4_size.png)
+
+The derivation says which numbers of phases `M` let unwanted harmonics of the ReLU leak into the
+answer. Those predictions were written into `experiments/05_size_frontier.py` before it was run:
+`M = 1, 2, 4` must fail, `M = 3` leaks the first harmonic, `M = 6` is worse than `M = 5`, odd
+`M ≥ 5` is clean. The sweep agrees in every row.
+
+* **5 neurons** (one frequency, five phases) already give 12,769 of 12,769, but the worst-case
+  gap between the right answer and the runner-up is 0.007% of the logit. It is correct in
+  float64 and would not survive any perturbation.
+* **20 neurons** (four frequencies) give a worst-case gap of 8%.
+* For comparison, the trained nets use 512 neurons, and training with fewer was not explored.
+
+## 5. Nine operations, by composition
+
+![Accuracy per operation for hand-written and trained nets](figures/fig5_operations.png)
+
+Power et al. (2022) studied nine operations modulo 97. Five are "addition in disguise": relabel
+the inputs and outputs and they become `a + b` (for multiplication and division the relabelling is
+the discrete logarithm). Those take one hidden layer. The other four are not, and Doshi et al.
+(2024) conjecture that two-layer MLPs cannot learn that kind by training.
+
+They can still be written, by chaining modules:
+
+    x³ + xy² + y   =   x · (x² + y²) + y        three modules, five hidden layers
+
+Between modules the intermediate result is restored to an exact one-hot vector with two ReLUs
+per class, the way digital logic restores a signal, so the small analogue errors of one module
+never reach the next. `gbh/compiler.py` is about 160 lines.
+
+Accuracy at `p = 97`. Hand-written nets are scored on every pair. Trained nets get the most
+generous setting that was run: 80% of the table (7,527 labels), best seed, up to 40,000 steps,
+scored on the held-out 20%.
+
+| operation | hand-written, 0 labels | MLP, 1 hidden layer | MLP, 3 hidden layers | transformer |
+|---|---|---|---|---|
+| `x + y` | 100% | 100% | 100% | 100% |
+| `x − y` | 100% | 100% | 100% | 100% |
+| `x / y` | 100% | 100% | 100% | 100% |
+| `x / y` if `y` odd, else `x − y` | 100% | 100% | 4.5% | 100% |
+| `x² + y²` | 100% | 100% | 100% | 100% |
+| `x² + xy + y²` | 100% | 12.8% | 1.8% | 99.2% |
+| `x² + xy + y² + x` | 100% | 9.8% | 1.6% | 98.4% |
+| `x³ + xy` | 100% | 1.5% | 4.0% | 69.8% |
+| `x³ + xy² + y` | 100% | 1.2% | 1.2% | 1.5% |
+
+With half the table every trained number is the same or lower
+([results/summary.md](results/summary.md) has both budgets and both transformer passes).
+
+* **Single-module rows.** Everything learns them, except the deep MLP on the piecewise one.
+* **Composed rows, MLPs.** Near chance (1%) at both label budgets, as Doshi et al. conjecture
+  for the shallow MLP. Depth alone does not fix it: the three-hidden-layer MLP has the same
+  shape as the hand-written solutions for the two quadratic rows and still does not find them.
+* **Composed rows, transformer.** It gets much further, as Power et al. report: 98 to 99% on
+  the two quadratic rows, and on `x³ + xy` it sat near 5% for 35,000 steps and then jumped to
+  70% in the last 5,000, so it was mid-transition when the budget ended. It needed 80% of the
+  table for this and reached exactly 100% on none of the four.
+* **`x³ + xy² + y`.** No trained network in this repo leaves chance. It is also the one
+  operation Power et al. report as not generalising at any training fraction. By hand it is
+  three modules and scores 9,409 of 9,409.
+
+The composed hand-written nets are not small (738 to 1,497 hidden neurons) because every
+register is carried forward as a one-hot vector. That is the cost of exact restoration between
+modules, and no attempt was made to shrink it.
+
+## 6. Damage tolerance
+
+![Accuracy under weight noise and quantisation](figures/fig6_robustness.png)
+
+A natural guess is that hand-written weights are brittle and trained ones robust. On this task
+the difference is mostly width. The 175-neuron hand-written net and the 512-neuron trained net
+degrade at about the same noise level; a hand-written net of matching width (504 neurons)
+tolerates about 1.3 times more noise than the trained ones. With weights reduced to their sign
+alone, the wide hand-written net keeps 99.1% and the trained nets 96.0%; three levels per tensor
+are enough for 100% in both.
+
+## 7. Scaling with the modulus
+
+![Neurons and training steps against the modulus](figures/fig7_scaling.png)
+
+One rule, fixed before running: `⌈log₂ p⌉` greedy frequencies and seven phases.
+
+| p | hidden neurons | non-zero weights | accuracy | build time | lookup-table neurons |
+|---|---|---|---|---|---|
+| 11 | 28 | 924 | 100% | under 1 ms | 121 |
+| 113 | 49 | 16,611 | 100% | under 1 ms | 12,769 |
+| 809 | 70 | 169,890 | 100% (all 654,481 pairs) | about 8 ms | 654,481 |
+| 3203 | 84 | 807,156 | 100% (200,000 sampled pairs) | about 0.2 s | 10,259,209 |
+
+The weight count grows because one-hot inputs and outputs of size `p` force `3p` weights per
+neuron. The amount of *design* does not grow: the net for `p = 3203` is twelve integers.
+
+Training pays in labels instead. With half of the table as training data (3 seeds, 40,000-step
+budget):
+
+| p | labels | steps to 100% on held-out pairs |
+|---|---|---|
+| 23 | 264 | not reached (best 39% to 48%) |
+| 47 | 1,104 | 6,100 to 8,400 |
+| 97 | 4,704 | 3,000 to 3,500 |
+| 199 | 19,800 | 2,300 to 2,700 |
+
+Steps fall as `p` grows because half of a larger table is more examples, but the label count
+grows with `p²`, and at `p = 23` half the table is too little to learn from at all.
+
+## What this shows, and what it does not
+
+**The "lookup table" objection is half right.** A lookup table is always available
+(`gbh/handwritten.py: lookup_net`, one neuron per input pair), and it is very sparse: 37,636
+non-zero weights at `p = 97`, between the 14,259 of a 49-neuron adder and the 50,925 of a
+175-neuron module. But it needs 9,409 neurons instead of 49 to 175, grows as `p²` instead of
+`log p`, and has no structure to compose. The hand-written nets here are algorithms, and
+section 3 shows they are the algorithm training finds.
+
+**The "combinatorial search" objection does not hold where an algorithm is known.** Nothing here
+was searched. Size and depth grow by composing modules, and each module is a formula.
+
+**The real boundary is specification.** Everything in this repo works because the task can be
+stated exactly and an algorithm for it is known. That is also why the comparison with training
+is lopsided: the hand-written side was given the rule, the trained side had to infer it from
+examples. "0 labels" does not mean "no information"; it means the information arrived as
+mathematics instead of as data.
+
+Other limits, stated plainly:
+
+* The model did not discover the algorithm. Fourier-feature solutions to modular addition are
+  known from Nanda et al., Zhong et al. and Gromov, and analytic weights for modular polynomials
+  from Doshi et al. The ReLU-specific construction here (exact phase cancellation, the leak
+  table, restoration between modules) was derived in the session; no claim is made that it is
+  new, and no literature search beyond the papers listed below was done.
+* The same model wrote the weights and the evaluation harness. The checks are exhaustive truth
+  tables, so there is little room for a harness to flatter the result, but it is not an
+  independent replication.
+* The trained baselines use one standard recipe (full-batch AdamW, learning rate 1e-3, weight
+  decay 1.0) with a small weight-decay sweep. A better-tuned trainer would grok sooner and with
+  fewer labels. The step and label counts are what this recipe needs, not lower bounds.
+* Hand-written nets were unit-tested against the full truth table, as any program would be.
+  Where a design was fixed before its first run, the first result is kept
+  (`results/*_first_run.json`) and reported in the protocol below.
+* Nothing here says hand-written weights work for tasks that cannot be written as rules. The
+  three permutation-group operations in Power et al. were not attempted; they would need the
+  representation-theoretic circuits described by Chughtai et al.
+
+## Protocol
+
+1. The two v0 adders (frequencies, phase counts) were written into `gbh/handwritten.py` before
+   any code was run. First run: 12,769 of 12,769 for both.
+2. The predictions about phase counts were written into the docstring of experiment 5 before
+   the sweep was run.
+3. The compiler's settings (seven greedy frequencies, a 5 × 5 phase grid, thresholds from theory)
+   were fixed before its first run. Eight of nine operations scored 100% on that run. The ninth
+   crashed inside the compiler on a bookkeeping bug (a register that did not exist yet was
+   marked to be carried forward). One line was fixed, no design value was changed, and it scored
+   100%.
+4. The scaling rule was fixed before experiment 7 was run.
+5. Trained baselines were run once per configuration with the code in this repo. Seeds are
+   fixed, but GPU runs are not bit-reproducible (a repeated sweep moved one cell from 98.6% to
+   98.9%).
+6. One evaluation bug was found and fixed during the session. Accuracy was first computed as a
+   float32 mean, which for two test-set sizes (3,831 and 19,801) returns 0.99999994 for a
+   perfect score, so six runs that had reached 100% were logged as unsolved. Accuracy is now an
+   exact integer count, and the two affected sweeps were run again.
+7. The transformer baseline first got 10,000 steps. Several runs were still improving when
+   that budget ended, so every unsolved run at 80% of the table, and every unsolved run at 50%
+   that had passed 5%, was repeated with the MLPs' budget of 40,000 steps. Both passes are
+   reported.
+
+The order of events is documented by the session transcript and the `first_run` files only.
+
+## Reproduce
+
+```bash
+pip install -r requirements.txt
+```
+
+```bash
+python run_all.py
+```
+
+runs every hand-written experiment and redraws the figures (numpy only, about two minutes).
+
+```bash
+python run_all.py --train
+```
+
+also reruns the trained baselines (PyTorch; two to three hours on one RTX 3090 Ti).
+
+```bash
+python tests/test_handwritten.py
+```
+
+checks every hand-written net against its full truth table (also runs under pytest).
+
+## Layout
+
+    gbh/handwritten.py     the hand-written weights: Fourier adder, frequency choice, lookup table
+    gbh/compiler.py        chains modules into one deep ReLU MLP
+    gbh/ops.py             the nine operations as truth tables and as module programs
+    gbh/nets.py            the one forward pass used for every network, and exhaustive scoring
+    gbh/analysis.py        reads a network as (frequency, phase) neurons
+    gbh/train.py           trained baselines (the only file that imports torch)
+    experiments/           one script per experiment; each writes a JSON file to results/
+    results/               raw results, first-run records, summary.md
+    figures/               drawn from results/ by experiments/make_figures.py
+    weights/               the five trained nets used in experiments 4 and 6, and the v0 hand-written nets
+
+## Related work
+
+* Power, Burda, Edwards, Babuschkin, Misra (2022). *Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets.* [arXiv:2201.02177](https://arxiv.org/abs/2201.02177)
+* Nanda, Chan, Lieberum, Smith, Steinhardt (2023). *Progress measures for grokking via mechanistic interpretability.* [arXiv:2301.05217](https://arxiv.org/abs/2301.05217)
+* Gromov (2023). *Grokking modular arithmetic.* [arXiv:2301.02679](https://arxiv.org/abs/2301.02679)
+* Zhong, Liu, Tegmark, Andreas (2023). *The Clock and the Pizza: Two Stories in Mechanistic Explanation of Neural Networks.* [arXiv:2306.17844](https://arxiv.org/abs/2306.17844)
+* Chughtai, Chan, Nanda (2023). *A Toy Model of Universality: Reverse Engineering How Networks Learn Group Operations.* [arXiv:2302.03025](https://arxiv.org/abs/2302.03025)
+* Doshi, He, Das, Gromov (2024). *Grokking Modular Polynomials.* [arXiv:2406.03495](https://arxiv.org/abs/2406.03495)
+* Swaroop (2026). *Latent Algorithmic Structure Precedes Grokking: A Mechanistic Study of ReLU MLPs on Modular Arithmetic.* [arXiv:2603.23784](https://arxiv.org/abs/2603.23784)
+* Weiss, Goldberg, Yahav (2021). *Thinking Like Transformers.* [arXiv:2106.06981](https://arxiv.org/abs/2106.06981); Lindner et al. (2023). *Tracr: Compiled Transformers as a Laboratory for Interpretability.* [arXiv:2301.05062](https://arxiv.org/abs/2301.05062)
+* Takehi, Teoh et al. (2026). *Sparks of Weight-Space Programming.* [blog post](https://rikiyat.github.io/blog/weight-space-programming/)
+* Gribben (2026). *Building AI models without gradient descent.* [blog post](https://matthewgribben.com/blog/building-ai-models-without-gradient-descent), [HypaNet](https://github.com/Hypabolic/HypaNet)
+
+How this differs from the closest work: Gromov and Doshi et al. give analytic weights for
+power-law activations with random phases in wide networks (hundreds to thousands of neurons) and
+combine experts through a softmax. Here the activation is ReLU, the phases are chosen so the
+unwanted harmonics cancel exactly, the networks are small (5 to 175 neurons per module), and
+composition is a plain deeper ReLU MLP. The weight-space-programming and HypaNet experiments
+write weights for policies and classifiers; none of them covers modular arithmetic or compares
+the written circuit with the learned one.
+
+---
+
+All weights, code and analysis in this repository were written by Claude Fable 5.2 (Anthropic)
+in one Claude Code session.
