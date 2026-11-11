@@ -356,6 +356,10 @@ composition is a plain deeper ReLU MLP. The weight-space-programming and HypaNet
 write weights for policies and classifiers; none of them covers modular arithmetic or compares
 the written circuit with the learned one.
 
+## Licence
+
+MIT. See [LICENSE](LICENSE).
+
 ---
 
 All weights, code and analysis in this repository were written by Claude Fable 5.2 (Anthropic)
