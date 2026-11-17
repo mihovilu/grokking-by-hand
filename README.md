@@ -44,10 +44,14 @@ Full tables: [results/summary.md](results/summary.md). Derivation of every weigh
 ## Why this experiment
 
 In early November 2026 several posts reported that large language models can write
-neural-network weights directly: a legal-citation classifier, a detector for coding agents stuck
-in loops, a cloud-lighting net, and the "weight-space programming" work on game-playing
-policies. One reply argued that this is a sparse lookup table in matrix form, and that it cannot
-scale because writing N parameters by hand is a combinatorial search.
+neural-network weights directly, among them the "weight-space programming" work on game-playing
+policies ([Takehi, Teoh et al.](https://rikiyat.github.io/blog/weight-space-programming/)), a
+classifier for real versus fake legal citations
+([Lauritzen](https://x.com/jacsebl/status/2117606206764175543)), and a written transformer that
+classifies the state of coding-agent sessions
+([Gribben](https://matthewgribben.com/blog/building-ai-models-without-gradient-descent)).
+One reply argued that this is a sparse lookup table in matrix form, and that it cannot scale
+because writing N parameters by hand is a combinatorial search.
 
 Those tasks are classifiers and policies, where it is hard to tell from outside how much of the
 score comes from what the model already knew about the data. This repo takes a different corner:
@@ -134,7 +138,8 @@ first and the trained nets were checked against it afterwards.
 The derivation says which numbers of phases `M` let unwanted harmonics of the ReLU leak into the
 answer. Those predictions were written into `experiments/05_size_frontier.py` before it was run:
 `M = 1, 2, 4` must fail, `M = 3` leaks the first harmonic, `M = 6` is worse than `M = 5`, odd
-`M ≥ 5` is clean. The sweep agrees in every row.
+`M ≥ 5` is clean. The sweep agrees with every one of these predictions. `M = 8` had no
+prediction; it scores 31% with one frequency and 100% from three.
 
 * **5 neurons** (one frequency, five phases) already give 12,769 of 12,769, but the worst-case
   gap between the right answer and the runner-up is 0.007% of the logit. It is correct in
@@ -346,6 +351,7 @@ checks every hand-written net against its full truth table (also runs under pyte
 * Swaroop (2026). *Latent Algorithmic Structure Precedes Grokking: A Mechanistic Study of ReLU MLPs on Modular Arithmetic.* [arXiv:2603.23784](https://arxiv.org/abs/2603.23784)
 * Weiss, Goldberg, Yahav (2021). *Thinking Like Transformers.* [arXiv:2106.06981](https://arxiv.org/abs/2106.06981); Lindner et al. (2023). *Tracr: Compiled Transformers as a Laboratory for Interpretability.* [arXiv:2301.05062](https://arxiv.org/abs/2301.05062)
 * Takehi, Teoh et al. (2026). *Sparks of Weight-Space Programming.* [blog post](https://rikiyat.github.io/blog/weight-space-programming/)
+* Lauritzen (2026). Hand-written weights for a legal-citation classifier. [Post on X](https://x.com/jacsebl/status/2117606206764175543), 3 November 2026.
 * Gribben (2026). *Building AI models without gradient descent.* [blog post](https://matthewgribben.com/blog/building-ai-models-without-gradient-descent), [HypaNet](https://github.com/Hypabolic/HypaNet)
 
 How this differs from the closest work: Gromov and Doshi et al. give analytic weights for
@@ -362,5 +368,5 @@ MIT. See [LICENSE](LICENSE).
 
 ---
 
-All weights, code and analysis in this repository were written by Claude Fable 5.2 (Anthropic)
-in one Claude Code session.
+Background research, framing of the experiment and editorial direction: mihovilu.
+Weights, code, experiments and write-up: Claude Fable 5.2 (Anthropic), in one Claude Code session.
