@@ -9,9 +9,10 @@ DERIVATION.md; the short version:
         weight to  "out = c"  = cos(2 pi k addr(c) / n + phi_a + phi_b)
 
 ReLU(cos u + cos v) contains the harmonic cos(u + v). Summing over a small set
-of phases with the read-out above keeps exactly that harmonic and cancels the
-rest, so the logit of class c is  sum_k cos(2 pi k (f1(x) + f2(y) - addr(c)) / n),
-which peaks where addr(c) = f1(x) + f2(y) (mod n).
+of phases with the read-out above keeps that harmonic and cancels the rest up to
+small leaks, so the logit of class c is close to a multiple of
+sum_k cos(2 pi k (f1(x) + f2(y) - addr(c)) / n), which peaks where
+addr(c) = f1(x) + f2(y) (mod n).
 """
 from __future__ import annotations
 
@@ -107,8 +108,21 @@ def greedy_freqs(n: int, n_freqs: int):
 
 
 # ----------------------------------------------------------------------------
-# The other thing you can always hand-write: a lookup table.
+# Two nets that do not use waves.
 # ----------------------------------------------------------------------------
+def adder_three(p: int) -> Net:
+    """(x + y) mod p with three hidden neurons and biases. Added in December 2026.
+
+    With s = x + y the neurons are relu(s), relu(s - p + 1) and relu(s - p). The last two
+    differ by 1 when s >= p and by 0 otherwise, so r = relu(s) - p relu(s - p + 1) + p relu(s - p)
+    is the answer. The logit 2 c r - c^2 = r^2 - (c - r)^2 is largest at c = r, by at least 1.
+    """
+    v = np.arange(p, dtype=np.float64)
+    W1 = np.tile(v, (3, 2))
+    W2 = 2.0 * v[:, None] * np.array([[1.0, -p, p]])
+    return Net([(W1, np.array([0.0, 1.0 - p, -p])), (W2, -(v**2))], f"three neurons p={p}")
+
+
 def lookup_net(table: np.ndarray) -> Net:
     """One neuron per (x, y) pair: relu(x_i + y_j - 1) fires only for that pair."""
     p = table.shape[0]

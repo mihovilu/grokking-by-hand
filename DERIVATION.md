@@ -1,6 +1,7 @@
 # Derivation of the hand-written weights
 
-Everything in `gbh/handwritten.py` and `gbh/compiler.py` follows from the six steps below.
+Everything in `gbh/handwritten.py` and `gbh/compiler.py` follows from the six steps below, except
+two nets that do not use waves: `lookup_net` and `adder_three`, explained in the code.
 Notation: inputs `a, b ∈ Z_p` arrive as two one-hot vectors, the output is a vector of `p` logits,
 `w_k = 2πk/p`, and a hidden neuron computes `ReLU(weights · input)`.
 
@@ -26,6 +27,10 @@ The neuron also contains harmonics we do not want. Use several copies of the neu
 phases, and read neuron `(k, φ_a, φ_b)` out to class `c` with weight `cos(w_k c + φ_a + φ_b)`.
 Summing over a regular set of phases keeps only the harmonics whose phase dependence matches the
 read-out, in the same way a discrete Fourier transform picks one frequency.
+
+A squaring neuron has finitely many harmonics, so a suitable set of phases cancels the unwanted ones
+exactly (Lince 2026). A ReLU has infinitely many, so any finite set of phases lets some through.
+Below these are called leaks, and the aim is to choose `M` so that they are small.
 
 **Phase grid ("clock")**: all `M × M` pairs `(φ_a, φ_b) = (2πi/M, 2πj/M)`. Then
 
@@ -77,8 +82,8 @@ and the runner-up-to-winner ratio is `ρ(K) = max_{d≠0} (1/|K|) Σ_k cos(2πkd
   frequencies, so no `d` can be near zero at all of them. `ρ = 0.36`.
 * For any other modulus, `greedy_freqs(n, m)` adds one frequency at a time, each minimising `ρ`.
   This is number theory on the task definition. It never evaluates a network.
-* A union bound gives `|K| = O(log p)` frequencies for a constant margin. Experiment 7 uses
-  `⌈log₂ p⌉`.
+* A union bound gives `|K| = O(log p)` frequencies for a constant margin, the same order as in
+  McCracken et al. (2025). Experiment 7 uses `⌈log₂ p⌉`.
 
 ## 4. Other operations are addition after relabelling
 

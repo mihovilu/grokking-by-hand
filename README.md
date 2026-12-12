@@ -40,7 +40,7 @@ builds and checks ten networks in under a second (numpy only).
 | Can the grokked solution be written directly? | Yes. 49 neurons, 0 labels, 0 gradient steps, 12,769 of 12,769 pairs correct on the first run. |
 | What does training need on the same task? | At least 30% of the table (3,831 labels) and about 20,000 steps to reach 100% on held-out pairs. With 20% of the table it stays at chance for 40,000 steps. |
 | Did training find the same circuit? | The same family. Trained neurons follow the hand-written phase rule to within 0.02 rad, and a trained net rebuilt from fitted waves alone still scores 100%. |
-| How small can it be? | 5 neurons reach 100% with a hair-thin margin; 20 neurons with a comfortable one. Which phase counts fail was predicted before the sweep was run. |
+| How small can it be? | With this wave construction, 5 neurons reach 100% with a hair-thin margin; 20 neurons with a comfortable one. Which phase counts fail was predicted before the sweep was run. |
 | Does it scale with the modulus? | One fixed rule for any prime: 84 neurons at p = 3203, built in about 0.1 s and correct on all 10,259,209 pairs. A lookup table would need 10.3 million neurons. |
 | Harder operations? | All nine modular operations of Power et al. (2022) at 100%, by chaining hand-written modules into deeper nets. Trained on 80% of the table for up to 40,000 steps, no MLP passes 13% on the four composed operations; a transformer peaks at 98 to 99% on two and 70% on a third, and stays at chance on `x³ + xy² + y`. |
 | Are hand-written weights sturdier? | Not by nature. Tolerance to noise follows width; at equal width the hand-written net tolerates somewhat more. |
@@ -70,9 +70,10 @@ score comes from what the model already knew about the data. This repo takes a d
 
 ## 1. Zero labels, zero steps
 
-The network is the one from Gromov (2023): two one-hot inputs, one hidden ReLU layer, `p`
-logits. For `p = 113` the hand-written version has 7 frequencies × 7 phases = 49 hidden
-neurons, no biases, and 16,611 non-zero weights that are all generated from seven integers.
+The set-up follows Gromov (2023): two one-hot inputs, one hidden layer, `p` logits. His written-out
+solution uses squaring neurons; here they are ReLUs. For `p = 113` the hand-written version has
+7 frequencies × 7 phases = 49 hidden neurons, no biases, and 16,611 non-zero weights that are all
+generated from seven integers.
 
 | | labels | gradient steps | hidden neurons | accuracy |
 |---|---|---|---|---|
@@ -106,7 +107,7 @@ Three ways to spend labels on addition mod 113 (the full table has 12,769 pairs)
 * The baseline is not a strawman within this recipe. In a weight-decay sweep at 30% of the
   table, 1.0 (the value used) is the only setting that reaches 100% within 40,000 steps; 0.3
   ends at 99.4%, 3.0 at about 96%, and 0, 0.1 and 10 fail.
-* Training does not treat the smallest hand-written net as a resting point. Starting from the
+* Training does not treat the smaller hand-written net as a resting point. Starting from the
   hand-written weights and continuing with the same recipe on 30% of the table, the 175-neuron
   net stays at 100% throughout, while the 49-neuron net drifts down to 98.9%.
 
@@ -144,13 +145,20 @@ first and the trained nets were checked against it afterwards.
 The derivation says which numbers of phases `M` let unwanted harmonics of the ReLU leak into the
 answer. Those predictions were written into `experiments/05_size_frontier.py` before it was run:
 `M = 1, 2, 4` must fail, `M = 3` leaks the first harmonic, `M = 6` is worse than `M = 5`, odd
-`M ≥ 5` is clean. The sweep agrees with every one of these predictions. `M = 8` had no
+`M ≥ 5` is clean, meaning that the leaks are small: about 5% of the signal at `M = 5` and less
+above. The sweep agrees with every one of these predictions. `M = 8` had no
 prediction; it scores 31% with one frequency and 100% from three.
 
 * **5 neurons** (one frequency, five phases) already give 12,769 of 12,769, but the worst-case
   gap between the right answer and the runner-up is 0.007% of the logit. It is correct in
   float64 and would not survive any perturbation.
 * **20 neurons** (four frequencies) give a worst-case gap of 8%.
+* **5 is the smallest in this sweep, not the smallest possible.** Three ReLUs are enough if the net
+  does plain arithmetic instead of using waves: form `s = x + y`, use two biased ReLUs to subtract
+  `p` once `s` reaches it, and score class `c` by `2cr − c²`, where `r` is the result.
+  `adder_three` in `gbh/handwritten.py` builds it and a unit test checks every pair at
+  `p = 11, 97` and `113`. Its gap is as thin as that of the 5-neuron net. It was added in December
+  2026 and is not part of the sweep.
 * For comparison, the trained nets use 512 neurons, and training with fewer was not explored.
 
 ## 5. Nine operations, by composition
@@ -279,9 +287,10 @@ Other limits, stated plainly:
 
 * The model did not discover the algorithm. Fourier-feature solutions to modular addition are
   known from Nanda et al., Zhong et al. and Gromov, and analytic weights for modular polynomials
-  from Doshi et al. The ReLU-specific construction here (exact phase cancellation, the leak
-  table, restoration between modules) was derived in the session; no claim is made that it is
-  new, and no literature search beyond the papers listed below was done.
+  from Doshi et al. The ReLU version here was derived in the session, before any wider literature
+  search. A search in December 2026 found that its main idea, fixed phases that cancel the unwanted
+  waves, had already been published for squaring neurons. [What was already
+  known](#what-was-already-known) lists the overlaps.
 * The same model wrote the weights and the evaluation harness. Every hand-written result quoted here
   comes from scoring all valid input pairs, so there is little room for a harness to flatter it, but
   it is not an independent replication.
@@ -322,7 +331,9 @@ Other limits, stated plainly:
 8. In December 2026 a Gemini model reviewed the README and derivation from outside. After that
    review, in a separate session with Claude Opus 5.5, experiment 7 was changed to score every pair
    at `p = 1601` and `3203` (it had sampled 200,000), and the descriptions of the baselines, the
-   tests and the frequency search were corrected. No network was changed and nothing was retrained.
+   tests and the frequency search were corrected. A literature search in the same session led to
+   the section on what was already known and to one extra net, `adder_three` (section 4). None of the
+   other networks was changed and nothing was retrained.
 
 The order of events is documented by the session transcript and the `first_run` files only.
 
@@ -348,9 +359,10 @@ also reruns the trained baselines (PyTorch; two to three hours on one RTX 3090 T
 python tests/test_handwritten.py
 ```
 
-checks the two first adders (`p = 113`), the nine operations (`p = 23` and `59`) and one lookup table
-against their full truth tables (also runs under pytest). The `p = 97` nets and the scaling nets are
-scored on every pair by experiments 8 and 7.
+checks the two first adders (`p = 113`), the three-neuron adder (`p = 11`, `97` and `113`), the nine
+operations (`p = 23` and `59`) and one lookup table against their full truth tables (also runs under
+pytest). The `p = 97` nets for the nine operations and the scaling nets are scored on every pair by
+experiments 8 and 7.
 
 ## Layout
 
@@ -373,19 +385,44 @@ scored on every pair by experiments 8 and 7.
 * Zhong, Liu, Tegmark, Andreas (2023). *The Clock and the Pizza: Two Stories in Mechanistic Explanation of Neural Networks.* [arXiv:2306.17844](https://arxiv.org/abs/2306.17844)
 * Chughtai, Chan, Nanda (2023). *A Toy Model of Universality: Reverse Engineering How Networks Learn Group Operations.* [arXiv:2302.03025](https://arxiv.org/abs/2302.03025)
 * Doshi, He, Das, Gromov (2024). *Grokking Modular Polynomials.* [arXiv:2406.03495](https://arxiv.org/abs/2406.03495)
+* Yip, Agrawal, Chan, Gross (2024). *Modular addition without black-boxes: Compressing explanations of MLPs that compute numerical integration.* [arXiv:2412.03773](https://arxiv.org/abs/2412.03773)
+* McCracken, Moisescu-Pareja, Letourneau, Precup, Love (2025). *Uncovering a Universal Abstract Algorithm for Modular Addition in Neural Networks.* [arXiv:2505.18266](https://arxiv.org/abs/2505.18266)
+* He, Wang, Chen, Yang (2026). *On the Mechanism and Dynamics of Modular Addition: Fourier Features, Lottery Ticket, and Grokking.* [arXiv:2602.16849](https://arxiv.org/abs/2602.16849)
+* Lince (2026). *A trained network, checked by Lean.* [lean-checked-network](https://github.com/teal-sea/lean-checked-network); the fixed-phase networks are in `phasegrid/`, dated 16 October 2026.
 * Swaroop (2026). *Latent Algorithmic Structure Precedes Grokking: A Mechanistic Study of ReLU MLPs on Modular Arithmetic.* [arXiv:2603.23784](https://arxiv.org/abs/2603.23784)
 * Weiss, Goldberg, Yahav (2021). *Thinking Like Transformers.* [arXiv:2106.06981](https://arxiv.org/abs/2106.06981); Lindner et al. (2023). *Tracr: Compiled Transformers as a Laboratory for Interpretability.* [arXiv:2301.05062](https://arxiv.org/abs/2301.05062)
 * Takehi, Teoh et al. (2026). *Sparks of Weight-Space Programming.* [blog post](https://rikiyat.github.io/blog/weight-space-programming/)
 * Lauritzen (2026). Hand-written weights for a legal-citation classifier. [Post on X](https://x.com/jacsebl/status/2117606206764175543), 3 November 2026.
 * Gribben (2026). *Building AI models without gradient descent.* [blog post](https://matthewgribben.com/blog/building-ai-models-without-gradient-descent), [HypaNet](https://github.com/Hypabolic/HypaNet)
+* Moëll (2026). *handnet: neural networks with hand-written weights.* [handnet](https://github.com/BirgerMoell/handnet)
 
-How this differs from the closest work: Gromov and Doshi et al. give analytic weights for
-power-law activations with random phases in wide networks (hundreds to thousands of neurons) and
-combine experts through a softmax. Here the activation is ReLU, the phases are chosen so the
-unwanted harmonics cancel exactly, the networks are small (5 to 175 neurons per module), and
-composition is a plain deeper ReLU MLP. The weight-space-programming and HypaNet experiments
-write weights for policies and classifiers; none of them covers modular arithmetic or compares
-the written circuit with the learned one.
+### What was already known
+
+* **Weights for modular addition as a formula.** Gromov gives them for squaring neurons, with random
+  phases in wide networks. Doshi et al. extend them to multiplication and to polynomials, and chain
+  modules with a softmax in between.
+* **Fixed phases that cancel the unwanted waves, with no training.** Lince has this for squaring
+  neurons, dated nearly four weeks before this repo's first commit: a 12-neuron net checked on every
+  pair at `p = 113`, and a machine-checked proof that the version using every frequency works for
+  every modulus from 3 up. With squaring neurons the cancellation is exact. He et al. describe a
+  similar phase symmetry in trained networks.
+* **The same sum for ReLU.** Yip et al. read the hidden layer of trained transformers as a numerical
+  integral over phases. Step 2 of the derivation is that sum with a few evenly spaced phases.
+* **Few frequencies are enough.** McCracken et al. show that a number of order `log p` suffices.
+* **Weights written by a language model.** The posts under [Why this
+  experiment](#why-this-experiment) reported this first. handnet's README also says that Claude wrote
+  some of its networks.
+
+### What differs here
+
+* With ReLU the cancellation is not exact for any finite number of phases. The derivation gives a
+  table of what leaks for each number, and the table was used to predict which small nets fail.
+* Modules are chained in a plain deeper ReLU MLP. Two ReLUs per class clean the signal up between
+  modules, with no softmax.
+* All nine operations are covered, and the written circuit is compared with the learned one.
+
+The December 2026 search found no earlier source for the leak table or for the ReLU-only clean-up.
+It was not exhaustive, so this is not a claim that they are new.
 
 ## Licence
 

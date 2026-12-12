@@ -1,8 +1,8 @@
 """Unit tests: hand-written nets must reproduce their full truth tables.
 
-Covered here: the two v0 adders (p = 113), the nine operations (p = 23 and 59) and one
-lookup table (p = 23). The p = 97 nets and the scaling nets up to p = 3203 are scored on
-every pair by experiments 8 and 7.
+Covered here: the two v0 adders (p = 113), the three-neuron adder (p = 11, 97, 113), the
+nine operations (p = 23 and 59) and one lookup table (p = 23). The p = 97 nets for the nine
+operations and the scaling nets up to p = 3203 are scored on every pair by experiments 8 and 7.
 
     python -m pytest -q        (or: python tests/test_handwritten.py)
 """
@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from gbh import encode, evaluate  # noqa: E402
 from gbh.compiler import compile_program  # noqa: E402
-from gbh.handwritten import adder_clock, adder_pizza, lookup_net  # noqa: E402
+from gbh.handwritten import adder_clock, adder_pizza, adder_three, lookup_net  # noqa: E402
 from gbh.ops import PROGRAMS, tables  # noqa: E402
 
 
@@ -27,6 +27,13 @@ def _add_table(p):
 def test_v0_adders():
     for build in (adder_pizza, adder_clock):
         assert evaluate(build(), _add_table(113))["n_wrong"] == 0
+
+
+def test_three_neuron_adder():
+    for p in (11, 97, 113):
+        net = adder_three(p)
+        assert net.n_hidden_neurons == 3
+        assert evaluate(net, _add_table(p))["n_wrong"] == 0, p
 
 
 def test_all_operations_small_primes():
@@ -54,6 +61,7 @@ def test_column_scoring_matches_one_hot():
 
 if __name__ == "__main__":
     test_v0_adders()
+    test_three_neuron_adder()
     test_all_operations_small_primes()
     test_lookup_table()
     test_column_scoring_matches_one_hot()
