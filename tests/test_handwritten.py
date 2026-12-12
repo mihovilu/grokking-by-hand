@@ -1,4 +1,8 @@
-"""Unit tests: every hand-written net must reproduce its full truth table.
+"""Unit tests: hand-written nets must reproduce their full truth tables.
+
+Covered here: the two v0 adders (p = 113), the nine operations (p = 23 and 59) and one
+lookup table (p = 23). The p = 97 nets and the scaling nets up to p = 3203 are scored on
+every pair by experiments 8 and 7.
 
     python -m pytest -q        (or: python tests/test_handwritten.py)
 """
@@ -9,7 +13,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from gbh import evaluate  # noqa: E402
+from gbh import encode, evaluate  # noqa: E402
 from gbh.compiler import compile_program  # noqa: E402
 from gbh.handwritten import adder_clock, adder_pizza, lookup_net  # noqa: E402
 from gbh.ops import PROGRAMS, tables  # noqa: E402
@@ -38,8 +42,19 @@ def test_lookup_table():
     assert evaluate(lookup_net(table), table)["n_wrong"] == 0
 
 
+def test_column_scoring_matches_one_hot():
+    """Experiment 7 scores with forward_pairs; it must be the same function as forward."""
+    x, y = np.divmod(np.arange(113 * 113), 113)
+    for net in (adder_pizza(), adder_clock()):
+        assert np.allclose(net.forward_pairs(x, y), net.forward(encode(x, y, 113)), rtol=0, atol=1e-10)
+    net, _ = compile_program(23, PROGRAMS["x^3 + xy^2 + y"](23))  # deep, with biases
+    x, y = np.divmod(np.arange(23 * 23), 23)
+    assert np.allclose(net.forward_pairs(x, y), net.forward(encode(x, y, 23)), rtol=0, atol=1e-9)
+
+
 if __name__ == "__main__":
     test_v0_adders()
     test_all_operations_small_primes()
     test_lookup_table()
-    print("all hand-written nets reproduce their truth tables")
+    test_column_scoring_matches_one_hot()
+    print("all tested nets reproduce their truth tables")

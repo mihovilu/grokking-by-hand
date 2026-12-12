@@ -141,7 +141,7 @@ used in `gbh/ops.py`:
 | v0 clock: same K, 5 × 5 grid | 12,769 / 12,769 |
 | the M table in step 2 | matches experiment 5 (see README) |
 | compiler: 7 greedy frequencies, 5 × 5 grid, thresholds above | 8 of 9 operations at 100% on the first run; the ninth crashed in the compiler (a register that did not exist yet was marked "carry"). One line of bookkeeping was fixed, no design value changed, and it scored 100%. |
-| scaling rule: ⌈log₂ p⌉ greedy frequencies, M = 7 | 100% for every prime tried, 11 to 3203 |
+| scaling rule: ⌈log₂ p⌉ greedy frequencies, M = 7 | 100% of all pairs for each of the ten primes tried, 11 to 3203. The first run sampled 200,000 pairs at 1601 and 3203; every pair was scored later, with the same nets |
 
 The order of events is documented only by the session transcript and by
 `results/*_first_run.json`; treat it as a statement of procedure.

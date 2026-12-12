@@ -146,7 +146,7 @@ if have("08_operations.json"):
     tr = {a: load_json(f"09_trained_ops_{a}.json")["runs"] for a in ("mlp1", "mlpdeep", "transformer", "transformer_long") if have(f"09_trained_ops_{a}.json")}
     col = {"mlp1": "MLP 1×512", "mlpdeep": "MLP 3×512", "transformer": "transformer, 10k steps", "transformer_long": "transformer, 40k steps"}
     L += ["## 8 and 9. The nine operations, p = 97", "",
-          "Hand-written: accuracy on every valid pair. Trained: best held-out accuracy over seeds, at 50% / 80% of the table.",
+          "Hand-written: accuracy on every valid pair. Trained: best held-out accuracy at any logged step of any seed, at 50% / 80% of the table.",
           "The 40k-step transformer column repeats the 10k-step runs that ended unsolved (all of them at 80%; at 50% only those above 5%).", "",
           "| operation | hand-written | modules | hidden layers | neurons | non-zero weights | " + " | ".join(col[a] for a in tr) + " |",
           "|---|---|---|---|---|---|" + "---|" * len(tr)]
@@ -163,6 +163,13 @@ if have("08_operations.json"):
     L += ["", f"Lookup-table net for any of these tables: {lk['hidden_neurons']:,} neurons, {lk['params_nonzero']:,} non-zero weights, {lk['acc']:.0%}.", "",
           "Same compiler at other primes (accuracy on all nine operations): " +
           "; ".join(f"p = {q}: {min(v.values()):.0%}" for q, v in hw["other_primes"].items()) + ".", ""]
+    comp = [o for o, r in hw["ops"].items() if r["modules"] > 1]
+    L += ["The four composed operations at 80% of the table, each run's best and final held-out accuracy (chance is about 1%):", "",
+          "| operation | " + " | ".join(col[a] for a in tr) + " |", "|---|" + "---|" * len(tr)]
+    for o in comp:
+        cells = ["; ".join(f"{x['best_test_acc']:.1%}, ended {x['final_test_acc']:.1%}" for x in tr[a] if x["op"] == o and x["frac"] == 0.8) or "–" for a in tr]
+        L.append(f"| `{o}` | " + " | ".join(cells) + " |")
+    L.append("")
     names = {"mlp1": "MLP 1×512", "mlpdeep": "MLP 3×512", "transformer": "transformer (2 layers, width 128, 4 heads)",
              "transformer_long": "transformer, long runs"}
     for a, rr in tr.items():

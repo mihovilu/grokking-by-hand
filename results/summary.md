@@ -118,16 +118,16 @@ Mean accuracy over 20 random frequency sets, diagonal phases (rows: M, columns: 
 
 | p | frequencies | neurons | non-zero weights | accuracy | pairs checked | build time | lookup-table neurons |
 |---|---|---|---|---|---|---|---|
-| 11 | 4 | 28 | 924 | 100.00% | 121 | 0.2 ms | 121 |
+| 11 | 4 | 28 | 924 | 100.00% | 121 | 0.3 ms | 121 |
 | 23 | 5 | 35 | 2,415 | 100.00% | 529 | 0.1 ms | 529 |
-| 47 | 6 | 42 | 5,922 | 100.00% | 2,209 | 0.2 ms | 2,209 |
+| 47 | 6 | 42 | 5,922 | 100.00% | 2,209 | 0.3 ms | 2,209 |
 | 97 | 7 | 49 | 14,259 | 100.00% | 9,409 | 0.3 ms | 9,409 |
 | 113 | 7 | 49 | 16,611 | 100.00% | 12,769 | 0.4 ms | 12,769 |
-| 199 | 8 | 56 | 33,432 | 100.00% | 39,601 | 0.7 ms | 39,601 |
-| 401 | 9 | 63 | 75,789 | 100.00% | 160,801 | 1.9 ms | 160,801 |
-| 809 | 10 | 70 | 169,890 | 100.00% | 654,481 | 8.3 ms | 654,481 |
-| 1601 | 11 | 77 | 369,831 | 100.00% | 200,000 (sample) | 49.7 ms | 2,563,201 |
-| 3203 | 12 | 84 | 807,156 | 100.00% | 200,000 (sample) | 197.0 ms | 10,259,209 |
+| 199 | 8 | 56 | 33,432 | 100.00% | 39,601 | 0.6 ms | 39,601 |
+| 401 | 9 | 63 | 75,789 | 100.00% | 160,801 | 2.3 ms | 160,801 |
+| 809 | 10 | 70 | 169,890 | 100.00% | 654,481 | 8.6 ms | 654,481 |
+| 1601 | 11 | 77 | 369,831 | 100.00% | 2,563,201 | 32.6 ms | 2,563,201 |
+| 3203 | 12 | 84 | 807,156 | 100.00% | 10,259,209 | 131.1 ms | 10,259,209 |
 
 Trained MLP (512), 50% of the table, 3 seeds, 40,000-step budget:
 
@@ -140,7 +140,7 @@ Trained MLP (512), 50% of the table, 3 seeds, 40,000-step budget:
 
 ## 8 and 9. The nine operations, p = 97
 
-Hand-written: accuracy on every valid pair. Trained: best held-out accuracy over seeds, at 50% / 80% of the table.
+Hand-written: accuracy on every valid pair. Trained: best held-out accuracy at any logged step of any seed, at 50% / 80% of the table.
 The 40k-step transformer column repeats the 10k-step runs that ended unsolved (all of them at 80%; at 50% only those above 5%).
 
 | operation | hand-written | modules | hidden layers | neurons | non-zero weights | MLP 1×512 | MLP 3×512 | transformer, 10k steps | transformer, 40k steps |
@@ -158,6 +158,15 @@ The 40k-step transformer column repeats the 10k-step runs that ended unsolved (a
 Lookup-table net for any of these tables: 9,409 neurons, 37,636 non-zero weights, 100%.
 
 Same compiler at other primes (accuracy on all nine operations): p = 23: 100%; p = 59: 100%; p = 113: 100%; p = 199: 100%.
+
+The four composed operations at 80% of the table, each run's best and final held-out accuracy (chance is about 1%):
+
+| operation | MLP 1×512 | MLP 3×512 | transformer, 10k steps | transformer, 40k steps |
+|---|---|---|---|---|
+| `x^2 + xy + y^2` | 12.8%, ended 12.8%; 8.6%, ended 8.6% | 1.8%, ended 1.1% | 89.8%, ended 89.3% | 99.2%, ended 95.3% |
+| `x^2 + xy + y^2 + x` | 9.8%, ended 9.8%; 8.6%, ended 8.6% | 1.6%, ended 0.9% | 23.1%, ended 23.1% | 98.4%, ended 98.1% |
+| `x^3 + xy` | 1.5%, ended 1.3%; 1.3%, ended 1.2% | 4.0%, ended 3.3% | 3.8%, ended 3.6% | 69.8%, ended 69.8% |
+| `x^3 + xy^2 + y` | 1.2%, ended 0.7%; 1.0%, ended 0.7% | 1.2%, ended 1.0% | 1.4%, ended 0.9% | 1.5%, ended 0.9% |
 
 * MLP 1×512: 149,601 parameters, 2 seed(s) per cell, 36 runs, budget 40,000 full-batch steps.
 * MLP 3×512: 674,913 parameters, 1 seed(s) per cell, 18 runs, budget 40,000 full-batch steps.

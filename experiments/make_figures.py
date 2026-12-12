@@ -91,7 +91,7 @@ def fig_headline():
     a1.set_xlabel("gradient steps (full-batch AdamW)")
     a1.xaxis.set_major_formatter(thousands)
     title(fig, "Addition mod 113: written by hand vs. grokked by training",
-          "Same architecture (one hidden ReLU layer on two one-hot inputs), same forward pass.", y=0.975)
+          "Both have one hidden ReLU layer on two one-hot inputs. The trained net is wider and has biases.", y=0.975)
     save(fig, "fig1_headline.png")
 
 
@@ -235,7 +235,7 @@ def fig_operations():
     ax.grid(axis="y", visible=False)
     ax.legend(loc="lower left", bbox_to_anchor=(-0.01, 1.005), ncol=2, fontsize=9, handletextpad=0.3, columnspacing=1.4)
     title(fig, "All nine modular operations of the original grokking paper, p = 97",
-          "Trained: best run over seeds and label budgets (50% and 80% of the table). Hand-written: compiled from modules, no data.", y=0.985)
+          "Trained: best score at any step of any run (1 or 2 seeds, 50% or 80% of the table, up to 40,000 steps). Hand-written: no data.", y=0.985)
     save(fig, "fig5_operations.png")
 
 
@@ -309,7 +309,7 @@ def fig_scaling():
         a1.legend(loc="center", fontsize=8.5, bbox_to_anchor=(0.5, 0.62))
         a1.set_ylim(-0.04 * top, 1.08 * top)
         a1.set_title("Effort: training on half the table, 3 seeds", loc="left", fontsize=10, pad=6)
-    title(fig, "Scaling with the modulus", "One fixed rule builds the adder for any prime. Checked on every pair up to p = 809, on 200,000 random pairs above.")
+    title(fig, "Scaling with the modulus", "One fixed rule builds the adder for any prime. " + ("Every net was checked on every pair." if all(r["exhaustive"] for r in rows) else "Some nets were checked on a sample of pairs."))
     save(fig, "fig7_scaling.png")
 
 

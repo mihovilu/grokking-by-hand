@@ -1,6 +1,6 @@
 """Reproduce everything.
 
-    python run_all.py            hand-written experiments only (numpy, about two minutes on a laptop)
+    python run_all.py            hand-written experiments only (numpy, about four minutes)
     python run_all.py --train    also the trained baselines (PyTorch; two to three hours on one RTX 3090 Ti)
 
 The numpy-only pass needs the trained weights in weights/ for experiments 4 and 6;

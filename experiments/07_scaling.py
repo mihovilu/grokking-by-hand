@@ -2,7 +2,8 @@
 
 Hand-written: one rule for every prime, fixed in advance:
     frequencies = greedy_freqs(p, ceil(log2 p)), 7 diagonal phases.
-Scored on every pair up to p = 809, on 200,000 random pairs above that.
+Scored on every pair at every p, reading weight columns instead of building one-hot
+inputs. (The first version scored 200,000 random pairs at p = 1601 and 3203.)
 
 Trained (run with the argument `train`): steps and labels the MLP needs to
 reach 100% test accuracy at 50% of the table, three seeds per p.
@@ -34,7 +35,6 @@ if len(sys.argv) > 1 and sys.argv[1] == "train":
     save_json("07_scaling_trained.json", {"when": stamp(), "frac": 0.5, "runs": runs})
 else:
     rows = []
-    rng = np.random.default_rng(0)
     for p in PRIMES:
         nK = math.ceil(math.log2(p))
         t0 = time.perf_counter()
@@ -43,11 +43,12 @@ else:
         build_s = time.perf_counter() - t0
         xs, ys = np.divmod(np.arange(p * p), p)
         table = ((xs + ys) % p).reshape(p, p)
-        exhaustive = p <= 809
-        pairs = None if exhaustive else (rng.integers(0, p, 200_000), rng.integers(0, p, 200_000))
-        r = evaluate(net, table, pairs=pairs, chunk=2048)
+        t0 = time.perf_counter()
+        r = evaluate(net, table, columns=True, chunk=2048)
+        score_s = time.perf_counter() - t0
         rows.append({"p": p, "n_freqs": nK, "freqs": list(K), "neurons": net.n_hidden_neurons, "params_nonzero": net.n_nonzero,
-                     "acc": r["acc"], "n_scored": r["n"], "exhaustive": exhaustive, "min_margin": r["min_margin"],
-                     "build_seconds": build_s, "lookup_neurons": p * p, "lookup_params_nonzero": 4 * p * p})
+                     "acc": r["acc"], "n_wrong": r["n_wrong"], "n_scored": r["n"], "exhaustive": r["n"] == p * p,
+                     "min_margin": r["min_margin"], "min_rel_margin": r["min_rel_margin"],
+                     "build_seconds": build_s, "score_seconds": score_s, "lookup_neurons": p * p, "lookup_params_nonzero": 4 * p * p})
         print(rows[-1], flush=True)
     save_json("07_scaling_handwritten.json", {"when": stamp(), "rule": "greedy_freqs(p, ceil(log2 p)), 7 diagonal phases", "rows": rows})

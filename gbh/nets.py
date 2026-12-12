@@ -1,7 +1,8 @@
 """Plain ReLU MLPs in numpy.
 
-Every network in this repo, hand-written or trained, is a list of (W, b) pairs
-and is scored by the same `Net.forward` below. There is no other inference code.
+Every hand-written network is a list of (W, b) pairs scored by the `Net` class below.
+Trained MLPs are converted to the same form for experiments 4 and 6. The held-out
+accuracies logged during training, and the transformer, are computed by gbh/train.py.
 """
 from __future__ import annotations
 
@@ -19,12 +20,24 @@ class Net:
         self.note = note
 
     def forward(self, X: np.ndarray) -> np.ndarray:
-        h = X
-        last = len(self.layers) - 1
-        for i, (W, b) in enumerate(self.layers):
+        W, b = self.layers[0]
+        return self._after_first(X @ W.T + b)
+
+    def forward_pairs(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+        """forward(encode(x, y, p)) without building the one-hot rows.
+
+        A one-hot input multiplied by W picks out one column of W, so the first layer is
+        just column x plus column p + y. Same network, less work when p is large.
+        """
+        W, b = self.layers[0]
+        p = W.shape[1] // 2
+        return self._after_first((W[:, x] + W[:, p + y]).T + b)
+
+    def _after_first(self, h: np.ndarray) -> np.ndarray:
+        """The rest of the network, given the first layer's pre-activations."""
+        for W, b in self.layers[1:]:
+            np.maximum(h, 0.0, out=h)
             h = h @ W.T + b
-            if i < last:
-                np.maximum(h, 0.0, out=h)
         return h
 
     def hidden(self, X: np.ndarray, upto: int) -> np.ndarray:
@@ -76,16 +89,15 @@ def encode(x: np.ndarray, y: np.ndarray, p: int) -> np.ndarray:
     return X
 
 
-def evaluate(net: Net, table: np.ndarray, mask: np.ndarray | None = None, chunk: int = 4096, pairs=None) -> dict:
+def evaluate(net: Net, table: np.ndarray, mask: np.ndarray | None = None, chunk: int = 4096, columns: bool = False) -> dict:
     """Score a net against a full operation table (or a subset of pairs).
 
     Returns accuracy plus the worst-case logit margin
     (correct logit minus best wrong logit; negative means a mistake).
+    columns=True uses Net.forward_pairs, which is faster for large p.
     """
     p = table.shape[0]
-    if pairs is not None:
-        xs, ys = pairs
-    elif mask is not None:
+    if mask is not None:
         xs, ys = np.nonzero(mask)
     else:
         xs, ys = np.divmod(np.arange(p * p), p)
@@ -94,7 +106,7 @@ def evaluate(net: Net, table: np.ndarray, mask: np.ndarray | None = None, chunk:
     min_margin, min_top, max_top, max_runner, min_rel = np.inf, np.inf, -np.inf, -np.inf, np.inf
     for s in range(0, n, chunk):
         x, y = xs[s : s + chunk], ys[s : s + chunk]
-        Z = net.forward(encode(x, y, p))
+        Z = net.forward_pairs(x, y) if columns else net.forward(encode(x, y, p))
         t = table[x, y]
         r = np.arange(len(x))
         wrong += int((Z.argmax(1) != t).sum())
