@@ -388,7 +388,7 @@ experiments 8 and 7.
 * Yip, Agrawal, Chan, Gross (2024). *Modular addition without black-boxes: Compressing explanations of MLPs that compute numerical integration.* [arXiv:2412.03773](https://arxiv.org/abs/2412.03773)
 * McCracken, Moisescu-Pareja, Letourneau, Precup, Love (2025). *Uncovering a Universal Abstract Algorithm for Modular Addition in Neural Networks.* [arXiv:2505.18266](https://arxiv.org/abs/2505.18266)
 * He, Wang, Chen, Yang (2026). *On the Mechanism and Dynamics of Modular Addition: Fourier Features, Lottery Ticket, and Grokking.* [arXiv:2602.16849](https://arxiv.org/abs/2602.16849)
-* Lince (2026). *A trained network, checked by Lean.* [lean-checked-network](https://github.com/teal-sea/lean-checked-network); the fixed-phase networks are in `phasegrid/`, dated 16 October 2026.
+* Lince (2026). *A trained network, checked by Lean.* [lean-checked-network](https://github.com/teal-sea/lean-checked-network); the fixed-phase construction and proof are in `phasegrid/README.md`, the 12-neuron net in `phasegrid/smallest-networks.md`, both dated 16 October 2026.
 * Swaroop (2026). *Latent Algorithmic Structure Precedes Grokking: A Mechanistic Study of ReLU MLPs on Modular Arithmetic.* [arXiv:2603.23784](https://arxiv.org/abs/2603.23784)
 * Weiss, Goldberg, Yahav (2021). *Thinking Like Transformers.* [arXiv:2106.06981](https://arxiv.org/abs/2106.06981); Lindner et al. (2023). *Tracr: Compiled Transformers as a Laboratory for Interpretability.* [arXiv:2301.05062](https://arxiv.org/abs/2301.05062)
 * Takehi, Teoh et al. (2026). *Sparks of Weight-Space Programming.* [blog post](https://rikiyat.github.io/blog/weight-space-programming/)
@@ -408,7 +408,11 @@ experiments 8 and 7.
   similar phase symmetry in trained networks.
 * **The same sum for ReLU.** Yip et al. read the hidden layer of trained transformers as a numerical
   integral over phases. Step 2 of the derivation is that sum with a few evenly spaced phases.
-* **Few frequencies are enough.** McCracken et al. show that a number of order `log p` suffices.
+* **Few frequencies are enough.** For the same sum of waves, McCracken et al. (Theorem 4.7) find that
+  of order `log p` randomly drawn frequencies give a good margin. That is about what suffices, not
+  what training finds. Their trained nets settle on that few only with a trainable embedding or more
+  than one hidden layer. With one hidden layer on one-hot inputs, the setting here, they learn about
+  `p/2`, which is also what the trained nets in section 3 do (all 56).
 * **Weights written by a language model.** The posts under [Why this
   experiment](#why-this-experiment) reported this first. handnet's README also says that Claude wrote
   some of its networks.

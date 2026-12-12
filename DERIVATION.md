@@ -82,8 +82,11 @@ and the runner-up-to-winner ratio is `ρ(K) = max_{d≠0} (1/|K|) Σ_k cos(2πkd
   frequencies, so no `d` can be near zero at all of them. `ρ = 0.36`.
 * For any other modulus, `greedy_freqs(n, m)` adds one frequency at a time, each minimising `ρ`.
   This is number theory on the task definition. It never evaluates a network.
-* A union bound gives `|K| = O(log p)` frequencies for a constant margin, the same order as in
-  McCracken et al. (2025). Experiment 7 uses `⌈log₂ p⌉`.
+* A union bound gives `|K| = O(log p)` frequencies for a constant margin. Experiment 7 uses
+  `⌈log₂ p⌉`. The bound was derived here separately. McCracken et al. (2025, Theorem 4.7) reach the
+  same order for randomly drawn frequencies in this sum. Their further result, that trained networks
+  learn only that many, is for a different setting: a trainable embedding or more than one hidden
+  layer, not one hidden layer on one-hot inputs.
 
 ## 4. Other operations are addition after relabelling
 
